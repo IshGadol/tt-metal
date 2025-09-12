@@ -20,7 +20,7 @@
 #include <kernel.hpp>
 #include <umd/device/types/core_coordinates.hpp>
 
-#include "assert.hpp"
+#include <tt_stl/assert.hpp>
 #include "hal_types.hpp"
 #include "impl/context/metal_context.hpp"
 #include "program/program_impl.hpp"
