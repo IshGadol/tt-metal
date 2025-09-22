@@ -33,7 +33,7 @@ class TtUnet:
         self.enc1_1 = Conv(
             [1, 1, 1, 1],
             parameters["encoder1"][0],
-            act_block_h=64,
+            act_block_h=32 * 10,
             reshard=True,
             enable_act_double_buffer=True,
             enable_weights_double_buffer=True,
@@ -44,17 +44,23 @@ class TtUnet:
         self.enc1_2 = Conv(
             [1, 1, 1, 1],
             parameters["encoder1"][1],
-            act_block_h=32,
+            act_block_h=32 * 5,
             enable_act_double_buffer=True,
             enable_weights_double_buffer=True,
             conv_args=conv_args["encoder1"][3],
         )
 
-        self.enc2_1 = Conv([1, 1, 1, 1], parameters["encoder2"][0], reshard=True, conv_args=conv_args["encoder2"][0])
+        self.enc2_1 = Conv(
+            [1, 1, 1, 1],
+            parameters["encoder2"][0],
+            reshard=True,
+            conv_args=conv_args["encoder2"][0],
+            act_block_h=32 * 6,
+        )
         self.enc2_2 = Conv(
             [1, 1, 1, 1],
             parameters["encoder2"][1],
-            act_block_h=64,
+            act_block_h=32 * 6,
             auto_shard=True,
             conv_args=conv_args["encoder2"][3],
             enable_act_double_buffer=True,
@@ -187,11 +193,12 @@ class TtUnet:
             conv_args=conv_args["decoder1"][0],
             enable_act_double_buffer=True,
             enable_weights_double_buffer=True,
+            act_block_h=32 * 10,
         )
         self.dec1_2 = Conv(
             [1, 1, 1, 1],
             parameters["decoder1"][1],
-            act_block_h=32,
+            act_block_h=32 * 10,
             reshard=True,
             enable_act_double_buffer=True,
             enable_weights_double_buffer=True,
@@ -379,7 +386,6 @@ class TtUnet:
         dec1 = self.dec1_1(device, dec1)
 
         dec1 = self.dec1_2(device, dec1)
-        dec1 = ttnn.to_layout(dec1, ttnn.TILE_LAYOUT, dtype=ttnn.bfloat8_b)
         ttnn_output = self.conv(device, dec1)
         ttnn.deallocate(dec1)
         ttnn_output = ttnn.add(ttnn_output, 0.0, dtype=ttnn.bfloat16)
