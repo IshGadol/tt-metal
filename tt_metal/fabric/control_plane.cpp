@@ -964,6 +964,7 @@ void ControlPlane::configure_routing_tables_for_fabric_ethernet_channels(
             this->router_port_directions_to_physical_eth_chan_map_[fabric_node_id] = {};
         }
     }
+    std::cout << "RELIABILITIY MODE " << enchantum::to_string(reliability_mode) << std::endl;
 
     auto host_rank_id = this->get_local_host_rank_id_binding();
     const auto& my_host = physical_system_descriptor_->my_host_name();
