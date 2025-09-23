@@ -94,7 +94,6 @@ def offset_increment_tensor(shape, offset=0, dtype=torch.int32, step=1):
     ).reshape(shape)
 
 
-@skip_for_blackhole("Fails on Blackhole. Issue #28021")
 @pytest.mark.parametrize("rank", range(1, 9))  # 1D … 8D
 @pytest.mark.parametrize("layout", [ttnn.ROW_MAJOR_LAYOUT, ttnn.TILE_LAYOUT])
 def test_slice_write_nd(rank, layout, device):
@@ -115,11 +114,13 @@ def test_slice_write_nd(rank, layout, device):
     torch_out_ref[slices] = torch_src
 
     # TTNN copies
-    tt_out = ttnn.from_torch(torch_out_ref * 0, device=device, layout=layout, dtype=ttnn.bfloat16)
-    tt_out = ttnn.to_memory_config(tt_out, ttnn.DRAM_MEMORY_CONFIG)
+    tt_out = ttnn.from_torch(
+        torch_out_ref * 0, device=device, layout=layout, dtype=ttnn.bfloat16, memory_config=ttnn.DRAM_MEMORY_CONFIG
+    )
 
-    tt_in = ttnn.from_torch(torch_src, device=device, layout=layout, dtype=ttnn.bfloat16)
-    tt_in = ttnn.to_memory_config(tt_in, ttnn.L1_MEMORY_CONFIG)
+    tt_in = ttnn.from_torch(
+        torch_src, device=device, layout=layout, dtype=ttnn.bfloat16, memory_config=ttnn.L1_MEMORY_CONFIG
+    )
 
     # Perform the slice write
     ttnn.slice_write(tt_in, tt_out, begins, ends, strides)
