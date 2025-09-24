@@ -935,8 +935,10 @@ template <bool set_src_noc_addr = false>
 void noc_read_64bit_any_len(uint32_t src_noc_addr, uint64_t src_addr, uint32_t dst_addr, uint32_t size) {
     // noc_read_state_init is unnecessary.
     if constexpr (set_src_noc_addr) {
+        // pass src_addr even though source flag is false since on WH PCIE source address encoding is
+        // combined with NOC-xy
         noc_read_with_state<DM_DEDICATED_NOC, read_cmd_buf, CQ_NOC_sNdL, CQ_NOC_send, CQ_NOC_WAIT>(
-            noc_index, src_noc_addr, 0, 0, 0);
+            noc_index, src_noc_addr, src_addr, 0, 0);
     } else {
         // wait on command buf to be ready before issuing new programming
         noc_read_with_state<DM_DEDICATED_NOC, read_cmd_buf, CQ_NOC_sndl, CQ_NOC_send, CQ_NOC_WAIT>(
