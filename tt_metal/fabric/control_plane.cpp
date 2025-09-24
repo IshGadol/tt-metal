@@ -330,6 +330,9 @@ void ControlPlane::initialize_dynamic_routing_plane_counts(
                     tt::stl::as_writable_bytes(tt::stl::Span<size_t>{recv_buf.data(), recv_buf.size()}));
 
                 distributed_context.barrier();
+                for (const auto& recv_buf_val : recv_buf) {
+                    std::cout << " recv_buf_val = " << recv_buf_val << std::endl;
+                }
 
                 std::cout << " my mesh min = " << mesh_min << std::endl;
                 auto global_mesh_min = std::min(recv_buf.begin(), recv_buf.end());
