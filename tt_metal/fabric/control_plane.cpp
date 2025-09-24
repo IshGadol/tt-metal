@@ -331,7 +331,9 @@ void ControlPlane::initialize_dynamic_routing_plane_counts(
 
                 distributed_context.barrier();
 
+                std::cout << " my mesh min = " << mesh_min << std::endl;
                 auto global_mesh_min = std::min(recv_buf.begin(), recv_buf.end());
+                std::cout << " global mesh min = " << *global_mesh_min << std::endl;
                 std::fill(row_min_planes.begin(), row_min_planes.end(), *global_mesh_min);
                 std::fill(col_min_planes.begin(), col_min_planes.end(), *global_mesh_min);
             }
@@ -349,6 +351,13 @@ void ControlPlane::initialize_dynamic_routing_plane_counts(
                 apply_count(fabric_node_id, RoutingDirection::N, col_min_planes.at(mesh_coord_y));
                 apply_count(fabric_node_id, RoutingDirection::S, col_min_planes.at(mesh_coord_y));
             }
+        }
+    }
+    for (const auto& [fabric_node_id, directions_and_num_routing_planes] :
+         this->router_port_directions_to_num_routing_planes_map_) {
+        for (const auto& [direction, num_routing_planes] : directions_and_num_routing_planes) {
+            std::cout << " fabric_node_id = " << fabric_node_id << ", direction = " << enchantum::to_string(direction)
+                      << ", num_routing_planes = " << num_routing_planes << std::endl;
         }
     }
 }
