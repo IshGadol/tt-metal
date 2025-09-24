@@ -49,35 +49,35 @@ tt_xy_pair ddr_to_noc0(unsigned i) {
 
 void configure_static_tlbs(
     tt::ARCH arch, chip_id_t mmio_device_id, const metal_SocDescriptor& sdesc, tt::umd::Cluster& device_driver) {
-    using get_static_tlb_size_ptr = std::int32_t (*)();
-    get_static_tlb_size_ptr get_static_tlb_size;
+    // using get_static_tlb_size_ptr = std::int32_t (*)();
+    // get_static_tlb_size_ptr get_static_tlb_size;
 
-    // Need to set these values based on arch because UMD does not expose architecture_implementation
-    switch (arch) {
-        case tt::ARCH::WORMHOLE_B0:
-            get_static_tlb_size = wormhole::get_static_tlb_size;
-            break;
-        case tt::ARCH::BLACKHOLE:
-            get_static_tlb_size = blackhole::get_static_tlb_size;
-            break;
-        default: TT_THROW("Configuring static TLBs is not supported for {}", tt::get_string(arch));
-    }
+    // // Need to set these values based on arch because UMD does not expose architecture_implementation
+    // switch (arch) {
+    //     case tt::ARCH::WORMHOLE_B0:
+    //         get_static_tlb_size = wormhole::get_static_tlb_size;
+    //         break;
+    //     case tt::ARCH::BLACKHOLE:
+    //         get_static_tlb_size = blackhole::get_static_tlb_size;
+    //         break;
+    //     default: TT_THROW("Configuring static TLBs is not supported for {}", tt::get_string(arch));
+    // }
 
-    std::int32_t address = 0;
-    // Setup static TLBs for all worker cores
-    for (const CoreCoord& core : sdesc.get_cores(CoreType::TENSIX, sdesc.get_umd_coord_system())) {
-        // TODO
-        // Note: see issue #10107
-        // Strict is less performant than Posted, however, metal doesn't presently
-        // use this on a perf path and the launch_msg "kernel config" needs to
-        // arrive prior to the "go" message during device init and slow dispatch
-        // Revisit this when we have a more flexible UMD api
-        device_driver.configure_tlb(mmio_device_id, core, get_static_tlb_size(), address, TLB_DATA::Strict);
-    }
-    // // Setup static TLBs for all eth cores
-    for (const CoreCoord& core : sdesc.get_cores(CoreType::ETH, sdesc.get_umd_coord_system())) {
-        device_driver.configure_tlb(mmio_device_id, core, get_static_tlb_size(), address, TLB_DATA::Strict);
-    }
+    // std::int32_t address = 0;
+    // // Setup static TLBs for all worker cores
+    // for (const CoreCoord& core : sdesc.get_cores(CoreType::TENSIX, sdesc.get_umd_coord_system())) {
+    //     // TODO
+    //     // Note: see issue #10107
+    //     // Strict is less performant than Posted, however, metal doesn't presently
+    //     // use this on a perf path and the launch_msg "kernel config" needs to
+    //     // arrive prior to the "go" message during device init and slow dispatch
+    //     // Revisit this when we have a more flexible UMD api
+    //     device_driver.configure_tlb(mmio_device_id, core, get_static_tlb_size(), address, TLB_DATA::Strict);
+    // }
+    // // // Setup static TLBs for all eth cores
+    // for (const CoreCoord& core : sdesc.get_cores(CoreType::ETH, sdesc.get_umd_coord_system())) {
+    //     device_driver.configure_tlb(mmio_device_id, core, get_static_tlb_size(), address, TLB_DATA::Strict);
+    // }
 }
 
 }  // namespace ll_api
